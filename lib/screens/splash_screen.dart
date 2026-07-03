@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -11,17 +12,38 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   double opacityLogoManoEntonada = 0.0;
 
+  final _storage = const FlutterSecureStorage();
+
   @override
   void initState() {
     super.initState();
 
     Timer(const Duration(milliseconds: 300), () {
-      setState(() => opacityLogoManoEntonada = 1.0);
+      if (mounted) {
+        setState(() => opacityLogoManoEntonada = 1.0);
+      }
     });
 
-    Timer(const Duration(seconds: 7), () {
+    _checkAuth();
+  }
+
+  Future<void> _checkAuth() async {
+    // 5 segundos para que luzca la hermosa animación de entrada
+    await Future.delayed(const Duration(seconds: 5));
+
+    if (!mounted) return;
+
+    try {
+      String? token = await _storage.read(key: 'token');
+
+      if (token != null) {
+        Navigator.pushReplacementNamed(context, '/suscriptoresyf');
+      } else {
+        Navigator.pushReplacementNamed(context, '/loginScreen');
+      }
+    } catch (e) {
       Navigator.pushReplacementNamed(context, '/loginScreen');
-    });
+    }
   }
 
   @override

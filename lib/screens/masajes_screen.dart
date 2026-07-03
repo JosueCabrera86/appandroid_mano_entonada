@@ -275,7 +275,7 @@ class _MasajesScreenState extends State<MasajesScreen> {
                             Image.asset(
                               'assets/imgminis/${masaje['portada']}',
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
+                              errorBuilder: (_, _, _) =>
                                   Container(color: Colors.grey[300]),
                             )
                           else if (videoId != null)

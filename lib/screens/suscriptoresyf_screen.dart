@@ -3,6 +3,7 @@ import 'package:mano_entonada/screens/modales_yoga.dart';
 import 'package:mano_entonada/data/material_base.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SuscriptoresYFScreen extends StatefulWidget {
   const SuscriptoresYFScreen({super.key});
@@ -16,6 +17,8 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
   String? modalAbierto;
   String? error;
   bool cargando = true;
+
+  final _storage = const FlutterSecureStorage();
 
   @override
   void initState() {
@@ -32,7 +35,6 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
     try {
       final supabase = Supabase.instance.client;
 
-      // 1️⃣ Verificar sesión activa
       final session = supabase.auth.currentSession;
 
       if (session == null) {
@@ -43,7 +45,6 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
         return;
       }
 
-      // 2️⃣ Obtener email del usuario
       final email = session.user.email!;
 
       final response = await supabase
@@ -68,6 +69,33 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
       setState(() {
         error = e.toString();
       });
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    try {
+      final supabase = Supabase.instance.client;
+
+      await supabase.auth.signOut();
+
+      await _storage.deleteAll();
+
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/loginScreen',
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      await _storage.deleteAll();
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/loginScreen',
+          (route) => false,
+        );
+      }
     }
   }
 
@@ -101,19 +129,20 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
 
     final secciones = [
       if (rutinasPermitidas.isNotEmpty)
-        {
-          'titulo': 'Rutinas de Yoga Facial',
-          'tipo': 'rutinas',
-          'imagen': 'assets/images/rutinas.jpg',
-          'alignment': const Alignment(0, -0.5),
-        },
-      if (masajesPermitidos.isNotEmpty)
-        {
-          'titulo': 'Masajes previos a tu rutina',
-          'tipo': 'masajes',
-          'imagen': 'assets/images/masajes.jpg',
-          'alignment': const Alignment(0, -0.5),
-        },
+        if (masajesPermitidos.isNotEmpty)
+          {
+            'titulo': 'Masajes',
+            'tipo': 'masajes',
+            'imagen': 'assets/images/masajes.jpg',
+            'alignment': const Alignment(0, -0.5),
+          },
+      {
+        'titulo': 'Rutinas',
+        'tipo': 'rutinas',
+        'imagen': 'assets/images/rutinas.jpg',
+        'alignment': const Alignment(0, -0.5),
+      },
+
       if (clasesPermitidas.isNotEmpty)
         {
           'titulo': 'Clases extra',
@@ -179,6 +208,7 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
                     ),
                   ),
                 ),
+
                 Positioned(
                   top: MediaQuery.of(context).padding.top + 10,
                   left: 10,
@@ -196,6 +226,26 @@ class _SuscriptoresYFScreenState extends State<SuscriptoresYFScreen> {
                       onPressed: () {
                         Navigator.of(context).pushReplacementNamed('/home');
                       },
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 10,
+                  right: 10,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.3),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.logout_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                      tooltip: 'Cerrar sesión',
+                      onPressed: _handleLogout,
                     ),
                   ),
                 ),
