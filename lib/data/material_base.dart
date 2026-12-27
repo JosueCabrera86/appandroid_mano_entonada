@@ -112,13 +112,13 @@ final List<Map<String, dynamic>> clasesBase = [
     ],
     'portada': '13.png',
   },
-  {
+  /*{
     'categoria': 1,
     'tipo': 'video',
     'title': 'Clase1. Introductoria',
     'video': 'u2OEmNMYTCw',
     'portada': '19.png',
-  },
+  },*/
   {
     'categoria': 4,
     'tipo': 'video',
@@ -191,11 +191,11 @@ final List<Map<String, dynamic>> masajesBase = [
     'pdf': ['acupresion_avanzados.png'],
     'portada': '6.png',
   },
-  {
+  /*{
     'categoria': 20,
     'tipo': 'video',
     'title': '6. Acupresión avanzada',
     'video': 'BoCZ0nkv58M',
     'portada': '7.png',
-  },
+  },*/
 ];
