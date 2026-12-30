@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -19,9 +20,34 @@ class _LoginScreenState extends State<LoginScreen> {
   bool loading = false;
   String? error;
 
+  Future<void> recuperarPassword() async {
+    final Uri url = Uri.parse(
+      'https://www.manoentonada.com/acceder?recuperar=1',
+    );
+
+    try {
+      final abierto = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (abierto) return;
+    } catch (_) {
+      // Mostrar mensaje si no se pudo abrir el navegador.
+    }
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('No se pudo abrir la página de recuperación'),
+      ),
+    );
+  }
+
   Future<void> handleSubmit() async {
     final email = emailController.text.trim();
-    final password = passwordController.text.trim();
+    final password = passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
       setState(() => error = 'Por favor llena todos los campos');
@@ -137,7 +163,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                   ),
-
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: loading ? null : recuperarPassword,
+                      child: const Text(
+                        '¿Olvidaste tu contraseña?',
+                        style: TextStyle(
+                          color: Color(0xFF6B5E72),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
                   if (error != null) ...[
                     const SizedBox(height: 16),
                     Text(

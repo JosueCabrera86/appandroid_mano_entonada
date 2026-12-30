@@ -1,1 +1,0 @@
- /home/josue/Documentos/aplicaciones\ para\ celular/mano_entonada/.dart_tool/flutter_build/0e2d72452cc5d3ed0b6f7bb7f9a4111a/dart_build_result.json:  /home/josue/Documentos/aplicaciones\ para\ celular/mano_entonada/.dart_tool/package_config.json /home/josue/Documentos/aplicaciones\ para\ celular/mano_entonada/pubspec.yaml /home/josue/desarrollo/flutter/bin/cache/dart-sdk/version
