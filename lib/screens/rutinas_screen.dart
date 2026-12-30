@@ -47,9 +47,26 @@ class _RutinasScreenState extends State<RutinasScreen> {
         autoPlay: true,
         mute: false,
         forceHD: true,
+        useHybridComposition: false,
       ),
     );
 
+    final controller = _controller!;
+    String? ultimoEstado;
+
+    controller.addListener(() {
+      final valor = controller.value;
+
+      final estado =
+          'Listo: ${valor.isReady} | '
+          'Estado: ${valor.playerState} | '
+          'Error: ${valor.errorCode}';
+
+      if (estado != ultimoEstado) {
+        ultimoEstado = estado;
+        debugPrint('YOUTUBE: $estado');
+      }
+    });
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
@@ -68,6 +85,9 @@ class _RutinasScreenState extends State<RutinasScreen> {
                     child: YoutubePlayer(
                       controller: _controller!,
                       showVideoProgressIndicator: true,
+                      onReady: () {
+                        debugPrint('YOUTUBE: Reproductor listo');
+                      },
                     ),
                   ),
                 ),
